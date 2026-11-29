@@ -120,9 +120,7 @@ models, see [Models](https://deeplearnphysics.org/particle-imaging-models/stable
 Download PILArNet-M-mini, 120 events from the PILArNet-M dataset, from Hugging Face:
 
 ```bash
-uv run hf download DeepLearnPhysics/PILArNet-M-mini \
-  --repo-type dataset \
-  --local-dir data/PILArNet-M-mini
+uv run pimm datasets download pilarnet-m-mini --output-dir data/PILArNet-M-mini
 ```
 
 Train a tiny semantic-segmentation model on one GPU of this machine:
