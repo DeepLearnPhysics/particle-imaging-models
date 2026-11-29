@@ -6,8 +6,8 @@ Each reader is a registered dataset class; you select one in a config with `type
 |---|---|---|
 | `PILArNetH5Dataset` | LArTPC, PILArNet-M simulation | HDF5 shards |
 | `TPCpp10MDataset` | sPHENIX TPC, TPCpp-10M simulation | the release's `.npz` files |
-| `JAXTPCDataset` | LArTPC, JAXTPC simulation | HDF5: 3D deposits, 2D wire signals, correspondence, labels |
-| `LUCiDDataset` | water Cherenkov, LUCiD simulation | HDF5: PMT response and 3D track segments |
+| `WANDRingSitesDataset` | water Cherenkov, WAND SK-like simulation | HDF5 shards of PMT hits and truth |
+| `NEXTH5Dataset` | high-pressure xenon TPC, NEXT-AISS simulation | the release's HDF5 files |
 | `DefaultDataset` | any | one directory of `.npy` files per event |
 | `ConcatDataset` | — | several datasets as one |
 
@@ -49,44 +49,45 @@ This writes `unlabeled/spacepoints_NNN.data.npy` next to each `spacepoints_NNN.n
 
 The splits are the release's: `train`, `validation` and `test` hold 70,000, 13,000 and 7,000 labeled events, and `unlabeled` holds 10,000,000. Items have the keys of `PILArNetH5Dataset` with `revision="v2"`: `segment_pid` holds the particle class (0 other, 1 pion, 2 kaon, 3 proton, 4 electron; 5 for unlabeled events), `instance_particle` the track, and `segment_motif` is 4 for noise points and 1 otherwise. The options are `min_points`, `max_points`, `max_len`, `subset_seed`, `loop` and the event overlay, as in `PILArNetH5Dataset`.
 
-## JAXTPC
+## WAND SK-like
 
-`JAXTPCDataset` is a reader for co-indexed HDF5 files from a JAXTPC production: `seg` (3D deposits), `resp` (2D wire signals), `corr` (3D-to-2D correspondence) and `labl` (track-to-label tables). What `coord` is depends on the modalities you load:
+`WANDRingSitesDataset` reads WAND SK-like, simulated events in a Super-Kamiokande-like water Cherenkov detector, released with Panda V2 (CC BY 4.0). An event is the set of photomultiplier tubes (PMTs) that recorded light. The dataset sums each PMT's charge, keeps its earliest time, and merges the hit PMTs in each voxel of a lattice (`grid_size`, on coordinates divided by `coord_scale` metres) into one site. Each particle that lit at least `min_ring_hits` PMTs is a ring, an instance with its particle type, momentum, direction and vertex; rings overlap, so a site belongs to every ring that put charge on it.
 
-| Task | `modalities` | Output |
+`split` is `"train"`, `"val"` or `"test"`. The training events are read from the packed copy in `train/config_01_packed/`. By default, `"train"` holds the events with more than 1,024 hit PMTs, in the order the pretraining drew them, and `all_train_events=True` reads every training event, as the fine-tuning recipes do. For `"val"` and `"test"`, `config` picks one of two event sets: `"config_01"`, from the same simulation as the training events, or `"multi_primary"`, the fine-tuning validation and test sets.
+
+| Option | Default | Effect |
 |---|---|---|
-| 3D segmentation | `("seg", "labl")` | `coord` (N, 3), `segment` (N,) |
-| 2D segmentation | `("resp", "corr", "labl")` | `coord` (E, 2) from the correspondence, with labels; `resp_coord` also present |
-| 2D self-supervised | `("resp",)` | `coord` (M, 2), all wire planes merged, with `plane_id` |
-| Everything | `("seg", "resp", "corr", "labl")` | 3D `coord` plus `resp_coord` and `corr_coord` |
+| `config` | `"config_01"` | event set of `val` and `test` |
+| `max_len` | `-1` | the first events are kept |
+| `max_rings` | `32` | ring slots per event |
+| `min_ring_hits` | `3` | PMTs a particle must light to be a ring |
+| `coord_scale` | `18.1` | metres per coordinate unit |
+| `grid_size` | `0.03` | site voxel, in coordinate units |
+| `overlay_prob` | `0.0` | probability of mixing a second event in |
+| `random_rotation`, `random_flip` | `None`, `0.0` | training augmentation, applied before the sites are built |
 
-Without `corr`, no labels are produced from `resp` and `labl`: wire signals are mapped to tracks only through the correspondence. Other options are `label_key` (`"particle"`, `"cluster"` or `"interaction"`), `volume` and `min_deposits`.
+`WANDProbeDataset` reads the single-particle events in `probes/`, on which the kinematics recipe probes the vertex, direction and momentum of electrons and muons.
 
-With 2D coordinates, use `GridSample`, `ToTensor`, `Copy`, `Collect`, `RandomDropout`, `ShufflePoint`, `RandomJitter`, `RandomScale`, `RandomFlip` and `PositiveShift`. `RandomRotate`, `NormalizeCoord` and `SphereCrop` require three dimensions.
+## NEXT-AISS
 
-## LUCiD
-
-`LUCiDDataset` is a reader for water Cherenkov simulation output: a root with `sensor/` and `seg/` subdirectories of files named `{dataset_name}_sensor_NNNN.h5` and `{dataset_name}_seg_NNNN.h5` (or `sensor_events_NNNN.h5` and `segment_events_NNNN.h5`).
-
-| Task | `modalities` | `output_mode` | Output |
-|---|---|---|---|
-| Event classification | `("sensor",)` | `"response"` | one row per PMT: `coord`, `energy` (photoelectrons), `time` |
-| Per-sensor instance separation | `("sensor",)` | `"labels"` | per-particle entries: `coord`, `energy`, `segment`, `instance` |
-| 3D track reconstruction | `("seg",)` | any | `coord` (N, 3), `energy`, `time`, `track_ids`, `pdg`, `parent_ids` |
-| Joint 3D and sensor | `("seg", "sensor")` | `"separate"` | the readers' raw keys |
-
-PMT `coord` is a 3D position when the sensor reader has PMT positions (`pmt_positions`, `pmt_positions_file`, or the file's `config/pmt_positions`); otherwise it is a sensor index of shape (N, 1).
+`NEXTH5Dataset` reads NEXT-AISS, simulated 0νββ signal and ²¹⁴Bi background events in high-pressure xenon gas ([Mistry and the NEXT Collaboration, 2026](https://doi.org/10.5281/zenodo.18927784), CC BY 4.0), from the HDF5 files of the extracted tar parts. Each event carries its hits, `coord` in millimetres and `energy` in MeV, and `event_label`. The total energy of every event lies in the Qββ window, so the two classes differ only in topology. `configs` names the sources and their labels:
 
 ```python
-data = dict(train=dict(
-    type="LUCiDDataset",
-    data_root="/path/to/dataset_wc",
-    dataset_name="wc",
-    modalities=("sensor",),
-    output_mode="response",
-    transform=[...],
-))
+configs = [dict(name="Bi", label=0, pattern="Bi_part_*"), dict(name="0nubb", label=1, pattern="0nubb_part_*")]
 ```
+
+The release has no splits. `holdout_events_per_config` reserves events of each source at random for `split="val"`, `split="train"` holds the rest, and `subset=(seed, start, stop)` keeps the slice `[start, stop)` of a seeded permutation of those. The Panda V2 recipes hold out 5,000 events of each source, pretrain on `subset=(0, 0, 1000000)` and test on every other training event, `subset=(0, 1000000, None)`.
+
+| Option | Default | Effect |
+|---|---|---|
+| `holdout_events_per_config` | `0` | events of each source reserved for `val` |
+| `holdout_seed` | `0` | seed of the holdout draw |
+| `min_points` | `0` | events with fewer hits are skipped |
+| `subset` | `None` | slice of a seeded permutation |
+| `event_filter` | `None` | transforms that drop events, e.g. `NEXTTopologyCut`, NEXT's fiducial and single-track selection |
+| `max_per_source` | `-1` | the first events of each source are kept |
+| `preload` | `False` | every selected event's hits are read into memory once, so loader workers open no files |
+| `index_cache_dir` | `None` | folder of the event index, which the first build writes; else `$PIMM_NEXT_INDEX_CACHE`, else `~/.cache/pimm/next_event_index` |
 
 ## Your own format
 
