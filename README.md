@@ -55,7 +55,7 @@ pimm is also the official implementation of the following papers:
 
 - **Particle Trajectory Representation Learning with Masked Point Modeling**  
 *Sam Young, Yeon-jae Jwa, Kazuhiro Terao*  
-[ Pretrain ] [ PoLAr-MAE ] - [ [arXiv](https://arxiv.org/abs/2502.02558) ] [ [Weights](https://huggingface.co/DeepLearnPhysics/PoLAr-MAE-Pretrain) ] &rarr; [here](https://deeplearnphysics.org/particle-imaging-models/stable/models/polarmae.html)
+[ Pretrain ] [ PoLAr-MAE ] - [ [arXiv](https://arxiv.org/abs/2502.02558) ] [ [Project](https://youngsm.com/polarmae) ] [ [Weights](https://huggingface.co/DeepLearnPhysics/PoLAr-MAE-Pretrain) ] &rarr; [here](https://deeplearnphysics.org/particle-imaging-models/stable/models/polarmae.html)
 
 ## Install
 

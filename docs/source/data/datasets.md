@@ -76,7 +76,7 @@ The splits are the release's: `train`, `validation` and `test` hold 70,000, 13,0
 configs = [dict(name="Bi", label=0, pattern="Bi_part_*"), dict(name="0nubb", label=1, pattern="0nubb_part_*")]
 ```
 
-The release has no splits. `holdout_events_per_config` reserves events of each source at random for `split="val"`, `split="train"` holds the rest, and `subset=(seed, start, stop)` keeps the slice `[start, stop)` of a seeded permutation of those. The Panda V2 recipes hold out 5,000 events of each source, pretrain on `subset=(0, 0, 1000000)` and test on every other training event, `subset=(0, 1000000, None)`.
+The release has no splits. `holdout_events_per_config` reserves events of each source at random for `split="val"`, `split="train"` holds the rest, and `subset=(seed, start, stop)` keeps the slice `[start, stop)` of a seeded permutation of those. The Panda V2 recipes hold out 5,000 events of each source, keep the events with at least 512 hits (`min_points=512`), pretrain on `subset=(0, 0, 1000000)` and test on every other training event, `subset=(0, 1000000, None)`.
 
 | Option | Default | Effect |
 |---|---|---|
