@@ -143,4 +143,4 @@ Register the class by importing it in `pimm/datasets/__init__.py`:
 from .my_detector import MyDetectorDataset
 ```
 
-Then use `type="MyDetectorDataset"` in a config. The `JAXTPCDataset` and `LUCiDDataset` sources in `pimm/datasets/` are fuller examples, with reading split into reader classes in `pimm/datasets/readers/`, each with `read_event(idx)`, a lazy `h5py_worker_init`, `__len__` and `close`.
+Then use `type="MyDetectorDataset"` in a config. `TPCpp10MDataset` in `pimm/datasets/tpcpp10m.py` is a fuller example.

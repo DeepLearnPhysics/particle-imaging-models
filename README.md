@@ -43,6 +43,20 @@ pimm (particle imaging models) is a library for pretraining, fine-tuning and run
 from particle-imaging detectors. You can import its models and operations into your own code, and the same package
 includes a complete training framework, with a launcher for a workstation or a Slurm cluster.
 
+pimm is also the official implementation of the following papers:
+
+- **Panda Diplomacy: Sensor-level Representation Learning across High-Energy and Nuclear Physics**  
+*Samuel Young, César Jesús-Valls, Omar A. Alterkait, Gregor Krzmanc, Kazuhiro Terao*  
+[ Pretrain ] [ Panda V2 ] - [ [Inference repo](https://github.com/DeepLearnPhysics/Panda) ] [ [Weights](https://huggingface.co/DeepLearnPhysics) ] &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/panda_v2)
+
+- **Panda: Self-distillation of Reusable Sensor-level Representations for High Energy Physics**  
+*Samuel Young, Kazuhiro Terao*  
+[ Pretrain ] [ Panda ] - [ [arXiv](https://arxiv.org/abs/2512.01324) ] [ [Project](https://youngsm.com/panda) ] [ [Inference repo](https://github.com/DeepLearnPhysics/Panda) ] [ [Weights](https://huggingface.co/DeepLearnPhysics) ] &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/panda_v1)
+
+- **Particle Trajectory Representation Learning with Masked Point Modeling**  
+*Sam Young, Yeon-jae Jwa, Kazuhiro Terao*  
+[ Pretrain ] [ PoLAr-MAE ] - [ [arXiv](https://arxiv.org/abs/2502.02558) ] [ [Weights](https://huggingface.co/DeepLearnPhysics/PoLAr-MAE-Pretrain) ] &rarr; [here](https://deeplearnphysics.org/particle-imaging-models/stable/models/polarmae.html)
+
 ## Install
 
 On Linux x86-64 with an NVIDIA GPU:
@@ -162,7 +176,7 @@ To train on another detector, write its events as `.npy` files or add a reader; 
 | Area | Contents |
 |---|---|
 | Models | Panda V1, Panda V2 (self-distillation) and PoLAr-MAE (masked point modeling) pretraining; semantic segmentation, the Panda detectors and event classification; Point Transformer V3, SparseUNet, LitePT and the Panda V2 encoder as backbones |
-| Data | PILArNet-M (HDF5), sPHENIX TPCpp-10M (the original release), WAND water Cherenkov, NEXT, JAXTPC, LUCiD, and a generic `.npy` reader |
+| Data | PILArNet-M (HDF5), sPHENIX TPCpp-10M (the original release), WAND water Cherenkov, NEXT, and a generic `.npy` reader |
 | Operations | [`pimm.ops`](https://github.com/DeepLearnPhysics/particle-imaging-models/blob/main/pimm/ops/README.md): accelerated attention, distillation loss, sparse convolution and serialization |
 | Training | `torchrun` with DDP, an experimental FSDP2 path, Slurm through Submitit |
 | Models out | Portable exports, loaded with `pimm.from_pretrained` from disk or Hugging Face |
