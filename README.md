@@ -55,7 +55,7 @@ pimm is also the official implementation of the following papers:
 
 - **Particle Trajectory Representation Learning with Masked Point Modeling**  
 *Sam Young, Yeon-jae Jwa, Kazuhiro Terao*  
-[ Pretrain ] [ PoLAr-MAE ] - [ [arXiv](https://arxiv.org/abs/2502.02558) ] [ [Weights](https://huggingface.co/DeepLearnPhysics/PoLAr-MAE-Pretrain) ] &rarr; [here](https://deeplearnphysics.org/particle-imaging-models/stable/models/polarmae.html)
+[ Pretrain ] [ PoLAr-MAE ] - [ [arXiv](https://arxiv.org/abs/2502.02558) ] [ [Project](https://youngsm.com/polarmae) ] [ [Weights](https://huggingface.co/DeepLearnPhysics/PoLAr-MAE-Pretrain) ] &rarr; [here](https://deeplearnphysics.org/particle-imaging-models/stable/models/polarmae.html)
 
 ## Install
 
@@ -120,9 +120,7 @@ models, see [Models](https://deeplearnphysics.org/particle-imaging-models/stable
 Download PILArNet-M-mini, 120 events from the PILArNet-M dataset, from Hugging Face:
 
 ```bash
-uv run hf download DeepLearnPhysics/PILArNet-M-mini \
-  --repo-type dataset \
-  --local-dir data/PILArNet-M-mini
+uv run pimm datasets download pilarnet-m-mini --output-dir data/PILArNet-M-mini
 ```
 
 Train a tiny semantic-segmentation model on one GPU of this machine:

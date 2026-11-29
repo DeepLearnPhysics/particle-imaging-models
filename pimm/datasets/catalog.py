@@ -12,6 +12,12 @@ CATALOG = {
         splits={"train": ["train/*"], "val": ["val/*"], "test": ["test/*"]},
         revision="v3_extra",
     ),
+    "pilarnet-m-mini": dict(
+        repo="DeepLearnPhysics/PILArNet-M-mini",
+        license="Apache-2.0",
+        size="16 MB",
+        splits={"train": ["train/*"], "val": ["val/*"], "test": ["test/*"]},
+    ),
     "tpcpp-10m": dict(
         repo="DeepLearnPhysics/tpcpp-10m",
         license="CC BY 4.0",

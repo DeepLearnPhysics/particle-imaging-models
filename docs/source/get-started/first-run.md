@@ -7,7 +7,7 @@ The recipe, `tests/tiny_semseg`, is a one-epoch smoke test with a deliberately s
 ## 1. Download the mini dataset
 
 ```bash
-uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('DeepLearnPhysics/PILArNet-M-mini', repo_type='dataset', local_dir='data/PILArNet-M-mini')"
+uv run pimm datasets download pilarnet-m-mini --output-dir data/PILArNet-M-mini
 ```
 
 ```text
