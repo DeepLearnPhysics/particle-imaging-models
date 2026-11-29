@@ -24,7 +24,7 @@ curl -sSL https://raw.githubusercontent.com/DeepLearnPhysics/particle-imaging-mo
 | Area | Contents |
 |---|---|
 | Models | Panda (self-distillation) and PoLAr-MAE (masked point modeling) pretraining; semantic segmentation and the Panda detector; Point Transformer v3, SparseUNet and LitePT backbones |
-| Data | PILArNet-M (HDF5), JAXTPC, LUCiD water Cherenkov, and a generic `.npy` reader |
+| Data | PILArNet-M (HDF5), sPHENIX TPCpp-10M, WAND water Cherenkov, NEXT, and a generic `.npy` reader |
 | Training | `torchrun` with DDP, an experimental FSDP2 path, Slurm through Submitit, and an experimental exex execution path |
 | Models out | Portable exports that you load from disk or Hugging Face with `pimm.from_pretrained` |
 
