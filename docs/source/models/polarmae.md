@@ -1,6 +1,6 @@
 # PoLAr-MAE
 
-PoLAr-MAE is a transformer pretrained on LArTPC point clouds by masked point modeling: groups of points are hidden, and the model is trained to reconstruct their positions and energies. Paper: [arXiv:2502.02558](https://arxiv.org/abs/2502.02558).
+PoLAr-MAE is a transformer pretrained on LArTPC point clouds by masked point modeling: groups of points are hidden, and the model is trained to reconstruct their positions and energies. Paper: [arXiv:2502.02558](https://arxiv.org/abs/2502.02558). Project page: [youngsm.com/polarmae](https://youngsm.com/polarmae).
 
 ## Released checkpoints
 

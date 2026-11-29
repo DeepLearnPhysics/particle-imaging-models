@@ -18,6 +18,7 @@ Each reader is a registered dataset class; you select one in a config with `type
 | Name | Source | License | Size | Download | After the download |
 |---|---|---|---|---|---|
 | `pilarnet-m` | [DeepLearnPhysics/PILArNet-M](https://huggingface.co/datasets/DeepLearnPhysics/PILArNet-M) | Apache 2.0 | 168 GB, test split 7 GB | `pimm datasets download pilarnet-m` | — |
+| `pilarnet-m-mini` | [DeepLearnPhysics/PILArNet-M-mini](https://huggingface.co/datasets/DeepLearnPhysics/PILArNet-M-mini), 120 events of PILArNet-M | Apache 2.0 | 16 MB | `pimm datasets download pilarnet-m-mini` | — |
 | `tpcpp-10m` | [DeepLearnPhysics/tpcpp-10m](https://huggingface.co/datasets/DeepLearnPhysics/tpcpp-10m), mirror of [Zenodo 16970029](https://doi.org/10.5281/zenodo.16970029) | CC BY 4.0 | 119 GB, labeled splits 1 GB | `pimm datasets download tpcpp-10m` | for `unlabeled`, write the shards uncompressed (139 GB more); the command offers to run it |
 | `wand-sk-like` | [DeepLearnPhysics/wand-sk-like](https://huggingface.co/datasets/DeepLearnPhysics/wand-sk-like) | CC BY 4.0 | 328 GB, train 306 GB | `pimm datasets download wand-sk-like` | — |
 | `next-aiss` | [DeepLearnPhysics/next-aiss](https://huggingface.co/datasets/DeepLearnPhysics/next-aiss), mirror of [Zenodo 18927784](https://doi.org/10.5281/zenodo.18927784) | CC BY 4.0 | 16 GB in 20 tar parts | `pimm datasets download next-aiss` | extract the parts; the command offers to do it and keeps the `.tar` files |
@@ -76,7 +77,7 @@ The splits are the release's: `train`, `validation` and `test` hold 70,000, 13,0
 configs = [dict(name="Bi", label=0, pattern="Bi_part_*"), dict(name="0nubb", label=1, pattern="0nubb_part_*")]
 ```
 
-The release has no splits. `holdout_events_per_config` reserves events of each source at random for `split="val"`, `split="train"` holds the rest, and `subset=(seed, start, stop)` keeps the slice `[start, stop)` of a seeded permutation of those. The Panda V2 recipes hold out 5,000 events of each source, pretrain on `subset=(0, 0, 1000000)` and test on every other training event, `subset=(0, 1000000, None)`.
+The release has no splits. `holdout_events_per_config` reserves events of each source at random for `split="val"`, `split="train"` holds the rest, and `subset=(seed, start, stop)` keeps the slice `[start, stop)` of a seeded permutation of those. The Panda V2 recipes hold out 5,000 events of each source, keep the events with at least 512 hits (`min_points=512`), pretrain on `subset=(0, 0, 1000000)` and test on every other training event, `subset=(0, 1000000, None)`.
 
 | Option | Default | Effect |
 |---|---|---|
