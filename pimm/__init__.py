@@ -18,7 +18,7 @@ _warnings.filterwarnings(
 
 # Lazily expose the high-level model IO helpers as `pimm.from_pretrained`, etc.,
 # without importing the (heavier) export stack at `import pimm` time.
-_EXPORT_API = {"from_pretrained", "save_pretrained", "push_to_hub"}
+_EXPORT_API = {"from_pretrained", "list_models", "save_pretrained", "push_to_hub"}
 
 
 def __getattr__(name):
