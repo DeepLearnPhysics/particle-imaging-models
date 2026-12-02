@@ -106,6 +106,7 @@ import pimm
 model = pimm.from_pretrained("DeepLearnPhysics/Panda-Semantic", device="cuda")  # Hugging Face
 model = pimm.from_pretrained("artifacts/my-model", device="cuda")               # local export
 model = pimm.from_pretrained("exp/panda/v1/semseg/my-run/model/last", device="cuda")  # run checkpoint
+pimm.list_models("panda-v2*", include_revisions=True)  # released models, as names for from_pretrained
 ```
 
 Call `pimm.from_pretrained` to rebuild the model, load its weights and get it back in eval mode. You can give a Hugging

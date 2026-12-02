@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, Callable, Dict, Mapping, Optional, Type, Union
 
@@ -395,7 +396,7 @@ def _resolve_pretrained_path(
     cache_dir: Optional[PathLike] = None,
     revision: Optional[str] = None,
 ) -> Path:
-    """Resolve a local path, ``hf://`` URI, or bare repo id to a model dir."""
+    """Resolve a local path, ``hf://`` URI, or bare repo id (``ns/name[@rev]``) to a model dir."""
     name = str(pretrained_model_name_or_path)
     path = Path(name)
     if path.exists():
@@ -413,7 +414,8 @@ def _resolve_pretrained_path(
             rev = f"@{revision}" if revision else ""
             return Path(resolve_remote_weight(f"hf://{repo_id}{rev}/{filename}"))
     else:
-        repo_id = name
+        repo_id, _, name_revision = name.partition("@")
+        revision = revision or name_revision or None
     try:
         from huggingface_hub import snapshot_download
     except ImportError as exc:  # pragma: no cover - depends on optional package
@@ -590,6 +592,27 @@ def from_pretrained(
     if return_metadata:
         return model, metadata
     return model
+
+
+def list_models(
+    filter: str = "*", author: Optional[str] = "DeepLearnPhysics", include_revisions: bool = False
+) -> list:
+    """Models on the Hugging Face Hub tagged ``pimm``, as names for :func:`from_pretrained`.
+
+    ``filter`` is a shell-style pattern matched against the name after the author, e.g.
+    ``"panda-v2-instance.*"``; ``author=None`` searches every author. With
+    ``include_revisions``, each repo is followed by one ``repo@tag`` per tag.
+    """
+    try:
+        from huggingface_hub import HfApi
+    except ImportError as exc:  # pragma: no cover - depends on optional package
+        raise ImportError("huggingface_hub is required for list_models") from exc
+
+    api = HfApi()
+    repos = sorted(m.id for m in api.list_models(filter="pimm", author=author) if fnmatch(m.id.split("/")[-1], filter))
+    if not include_revisions:
+        return repos
+    return [name for repo in repos for name in [repo, *sorted(f"{repo}@{t.name}" for t in api.list_repo_refs(repo).tags)]]
 
 
 def push_to_hub(
