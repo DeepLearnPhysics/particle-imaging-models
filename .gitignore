@@ -38,7 +38,7 @@ libs/*
 
 # agent / assistant tooling (don't commit to the repo), except the shared skills
 .claude/*
-!.claude/skills/
+!.claude/skills
 .codex
 .agents/*
 !.agents/skills/
