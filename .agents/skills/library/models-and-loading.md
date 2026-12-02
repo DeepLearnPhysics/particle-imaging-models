@@ -3,7 +3,7 @@
 This page documents the current pimm model construction, training-output, loss, checkpoint-loading, and export conventions.
 The important distinction is that pimm keeps model internals flexible, but the trainer and evaluators consume a small set of dictionary keys at the outer model boundary.
 
-Navigate to [model construction](#registry-and-construction), [model families](#model-families), [forward outputs](#forward-contract), [accelerated operations](#accelerated-operations-pimmops), [checkpoint helpers](#checkpoint-utilities), [local export](#save_pretrained), [loading](#from_pretrained), or [Hub upload](#push_to_hub).
+Navigate to [model construction](#registry-and-construction), [model families](#model-families), [forward outputs](#forward-contract), [accelerated operations](#accelerated-operations-pimmops), [checkpoint helpers](#checkpoint-utilities), [local export](#save_pretrained), [loading](#from_pretrained), [listing Hub models](#list_models), or [Hub upload](#push_to_hub).
 
 ## Registry And Construction
 
@@ -277,10 +277,11 @@ import pimm
 
 model = pimm.from_pretrained("org-or-user/my-model", device="cuda")  # Hub repo
 model = pimm.from_pretrained("exports/my-model")                     # local dir
+model = pimm.from_pretrained("org-or-user/my-model@v2")              # repo + revision
 model = pimm.from_pretrained("hf://org-or-user/my-model@v2")         # hf:// + revision
 ```
 
-The input may be a local exported directory, a Hugging Face Hub repo id, an `hf://` URI (same scheme as a training `weight=`, including `hf://<repo>/<file>` for one file), a local checkpoint file, or a split checkpoint directory containing `weights.pth`.
+The input may be a local exported directory, a Hugging Face Hub repo id (with an optional `@revision`), an `hf://` URI (same scheme as a training `weight=`, including `hf://<repo>/<file>` for one file), a local checkpoint file, or a split checkpoint directory containing `weights.pth`.
 A raw DCP trainer-state directory is rejected.
 
 For an export, the loader selects a weight file from `EXPORT_WEIGHT_NAMES`, resolves its architecture, builds the model, loads weights, and returns it in eval mode.
@@ -314,6 +315,12 @@ Extra keyword args are merged into the model config before construction (`pimm.f
 An explicit `cache_dir` controls Hub downloads and sets `HF_HUB_CACHE` for the process.
 Otherwise `configure_hf_cache` respects an existing `HF_HUB_CACHE` or `HF_HOME`, then uses `MODEL_DIR/hub` when `MODEL_DIR` is set, then the Hugging Face default.
 Hub loading requires `huggingface_hub`.
+
+## `list_models`
+
+`pimm.list_models(filter="*", author="DeepLearnPhysics", include_revisions=False)` lists Hub models tagged `pimm` (the `library_name: pimm` of their model card), sorted, as names for `from_pretrained`.
+`filter` is a shell-style pattern on the name after the author; `author=None` searches every author; private repos appear only to accounts that can see them.
+With `include_revisions=True`, each repo is followed by one `repo@tag` per tag (e.g. `DeepLearnPhysics/panda-v2.pilarnet-m@04-of-40`).
 
 ## `push_to_hub`
 

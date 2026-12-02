@@ -290,8 +290,8 @@ Gotchas:
 
 Use [models-and-loading.md](models-and-loading.md) for supported export arguments, on-disk filenames, config precedence, partial warm starts, and Hub caching.
 `pimm/export/checkpoint.py` provides state-dict extraction, prefix filtering, key remapping, and loading into an existing model.
-`pimm/export/api.py` constructs or exports models through `from_pretrained`, `save_pretrained`, and `push_to_hub`.
-Import these APIs from `pimm.export`; `pimm.from_pretrained`, `pimm.save_pretrained`, and `pimm.push_to_hub` are also available and import the export stack lazily.
+`pimm/export/api.py` constructs, exports, or lists models through `from_pretrained`, `save_pretrained`, `push_to_hub`, and `list_models`.
+Import these APIs from `pimm.export`; `pimm.from_pretrained`, `pimm.save_pretrained`, `pimm.push_to_hub`, and `pimm.list_models` are also available and import the export stack lazily.
 
 Checkpoint compatibility details:
 
