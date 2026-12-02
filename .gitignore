@@ -36,10 +36,12 @@ run.log
 # third-party clones under libs/ (ignored; add a negation to track one)
 libs/*
 
-# agent / assistant tooling (don't commit to the repo)
-.claude/
+# agent / assistant tooling (don't commit to the repo), except the shared skills
+.claude/*
+!.claude/skills/
 .codex
-.agents/
+.agents/*
+!.agents/skills/
 AGENT.md
 
 # local scratch / private notes
