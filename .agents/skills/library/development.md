@@ -26,6 +26,7 @@ uv sync --locked --group dev --group docs
 ```
 
 `uv sync` also installs the `flash-attn` group by default; `--no-group flash-attn` leaves it out.
+`--group mamba` adds the Mamba2 kernels FM4NPP needs.
 Other groups are `eval` for the parquet evaluation scripts and `launcher`, the subset that `pimm launch` and `pimm submit` import.
 `./install.sh --launcher-only` syncs only the `launcher` group and installs pimm without dependencies, for hosts that render and submit jobs but do not train; run commands there with `uv run --no-sync pimm`, since a plain `uv run` would install the training environment.
 Extras (`cluster`, `tensorboard`, `nvml`, `rich`, `matplotlib`, `termcolor`) are selected with `--extra`.

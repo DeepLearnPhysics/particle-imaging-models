@@ -97,7 +97,7 @@ Install extras the same way, for example `pip install "particle-imaging-models[t
 | `nvml` | System GPU resource monitoring |
 | `rich`, `matplotlib`, `termcolor` | Formatted tables, figures and colored logs |
 
-For example, run `uv sync --locked --extra tensorboard` to enable TensorBoard. FlashAttention is not an extra: `uv sync` installs it by default, as the `flash-attn` dependency group, and `--no-group flash-attn` leaves it out. Add `--group eval` for the parquet evaluation scripts.
+For example, run `uv sync --locked --extra tensorboard` to enable TensorBoard. FlashAttention is not an extra: `uv sync` installs it by default, as the `flash-attn` dependency group, and `--no-group flash-attn` leaves it out. Add `--group eval` for the parquet evaluation scripts, and `--group mamba` for FM4NPP.
 
 ## GPUs
 

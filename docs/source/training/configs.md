@@ -51,6 +51,7 @@ Defaults come from `configs/_base_/default_runtime.py`; many of them are overrid
 | `epoch` | `800` | total passes over the training data |
 | `eval_epoch` | `800` | rounds the training is split into; validation and checkpoints follow each round |
 | `clip_grad` | `None` | gradient-norm clipping threshold |
+| `clip_grad_value` | `None` | clamp each gradient element to `[-v, v]` |
 | `enable_amp`, `amp_dtype` | `False`, `"bfloat16"` | mixed precision |
 | `param_dicts` | `None` | learning-rate scales for parameter groups, for example `[dict(keyword="block", lr_scale=0.1)]` |
 | `hooks` | see [How pimm works](../get-started/how-pimm-works.md#the-training-loop-and-hooks) | ordered lifecycle hooks |
