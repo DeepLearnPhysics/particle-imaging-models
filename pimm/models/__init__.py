@@ -19,5 +19,6 @@ from .polarmae import *
 
 # Panda V2
 from .panda_v2 import *
+from .fm4npp import *
 from .classifier import *
 from .next import KekicSparseResNet

@@ -10,6 +10,7 @@ Navigate to [lifecycle](#hook-lifecycle), [payload](#checkpoint-payload-format),
 - `pimm/engines/hooks/default.py`: `HookBase` lifecycle, `ModelHook`, and the helpers `unsharded_val_loader` and `get_writer_step`.
 - `pimm/engines/hooks/builder.py`: `HOOKS` registry and `build_hooks`.
 - `pimm/engines/hooks/checkpoint.py`: `CheckpointSaver` and `CheckpointLoader`, which delegate all save/load semantics to `CheckpointManager`.
+  `EarlyStopping(patience, min_delta)` there ends training once the evaluator's selection metric stops improving; place it after the evaluator.
 - `pimm/utils/checkpoints.py`: `CheckpointManager` plus the payload and IO primitives - `build_checkpoint_payload`, `atomic_torch_save`, `save_model_weights_file`, `save_dcp_checkpoint`, `save_split_checkpoint`, `publish_full_state_snapshot`, `prune_retained_checkpoints`, the `load_*` helpers, and the `hf://` resolvers.
 - `pimm/utils/path.py`: checkpoint-completeness helpers and `latest_complete_checkpoint`, also runnable as `python -m pimm.utils.path latest-checkpoint <model_dir>`.
 - `pimm/engines/hooks/logging.py`: `WandbNamer`, `IterationTimer`, and `InformationWriter`.

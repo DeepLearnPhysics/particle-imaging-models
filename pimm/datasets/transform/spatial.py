@@ -1648,3 +1648,17 @@ class RandomDrop(object):
             idx = np.random.choice(n, int(n*self.p_drop), replace=False)
             data_dict[self.key][idx][:] = self.value
         return data_dict
+
+
+@TRANSFORMS.register_module()
+class CartesianToEtaPhiR(object):
+    """Write the pseudorapidity, azimuth and transverse radius of ``coord`` about the z axis to ``out_key`` (N, 3)."""
+
+    def __init__(self, out_key="eta_phi_r"):
+        self.out_key = out_key
+
+    def __call__(self, data_dict):
+        x, y, z = np.moveaxis(data_dict["coord"].astype(np.float32), 1, 0)
+        eta = np.arctanh(z / np.sqrt(x**2 + y**2 + z**2))
+        data_dict[self.out_key] = np.stack([eta, np.arctan2(y, x), np.sqrt(x**2 + y**2)], axis=1)
+        return data_dict

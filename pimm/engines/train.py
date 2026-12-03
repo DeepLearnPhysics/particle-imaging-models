@@ -103,6 +103,7 @@ class TrainerBase:
         self.global_step = 0
         self.samples_seen = 0
         self.pause_requested = False
+        self.stop_requested = False  # set by a hook (e.g. EarlyStopping) to end training after this epoch
         self.best_metric_value = -torch.inf
         self.train_state = TrainState()
         self.comm_info = dict()
@@ -159,6 +160,8 @@ class TrainerBase:
                 if self.pause_requested:
                     self._finish_pause()
                     return
+                if self.stop_requested:
+                    break
             self.after_train()
 
     def before_train(self):
@@ -461,6 +464,8 @@ class Trainer(TrainerBase):
                 if self.pause_requested:
                     self._finish_pause()
                     return
+                if self.stop_requested:
+                    break
             self.after_train()
             sl.log_trace_instant("training_end")
 
@@ -585,6 +590,8 @@ class Trainer(TrainerBase):
         self.after_backward()
         if self.cfg.clip_grad is not None:
             torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.clip_grad)
+        if self.cfg.get("clip_grad_value") is not None:
+            torch.nn.utils.clip_grad_value_(self.model.parameters(), self.cfg.clip_grad_value)
         with sl.log_trace_span("optimizer"):
             if self.cfg.enable_amp:
                 # The scaler skips optimizer.step after an overflow; step the scheduler only after a real update.

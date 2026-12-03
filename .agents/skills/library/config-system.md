@@ -119,7 +119,7 @@ Common fields include:
 | Evaluation | `evaluate`, `test` |
 | Loader sizes | `num_worker`, `batch_size`, `batch_size_val`, `batch_size_test` |
 | Training schedule | `epoch`, `gradient_accumulation_steps`, `schedule_total_steps`, and iterable-loader `iters_per_epoch` when needed |
-| Numerics | `enable_amp`, `amp_dtype`, `clip_grad`, `matmul_precision`, `attention_backend` |
+| Numerics | `enable_amp`, `amp_dtype`, `clip_grad`, `clip_grad_value`, `matmul_precision`, `attention_backend` |
 | Parallelism | `parallel`, `sync_bn`, `find_unused_parameters` |
 | Logging | `use_wandb` and the `wandb_*` keys, `structured_logging` |
 | Checkpoints | `checkpoint_format` |

@@ -5,7 +5,7 @@ from __future__ import annotations
 import torch.distributed as dist
 
 from pimm.utils.checkpoints import CheckpointManager
-from pimm.utils.comm import get_world_size, is_main_process
+from pimm.utils.comm import all_gather, get_world_size, is_main_process
 
 from .builder import HOOKS
 from .default import HookBase
@@ -265,6 +265,33 @@ class CheckpointSaver(HookBase):
             save_iter_checkpoints=self.save_iter_checkpoints,
             **self._retention_kwargs(),
         )
+
+
+@HOOKS.register_module()
+class EarlyStopping(HookBase):
+    """End training once the selection metric stops improving.
+
+    After every epoch, reads the ``current_metric_value`` an evaluator published (higher is better, the metric
+    ``CheckpointSaver`` keeps ``model_best`` by) and ends training after ``patience`` epochs without an improvement
+    of more than ``min_delta``. Place it after the evaluator in ``hooks``.
+    """
+
+    def __init__(self, patience=5, min_delta=0.0):
+        self.patience, self.min_delta = patience, min_delta
+        self.best, self.stale = -float("inf"), 0
+
+    def after_epoch(self):
+        # evaluators may publish the metric on rank 0 only, so every rank takes rank 0's
+        value = all_gather(self.trainer.comm_info.get("current_metric_value"))[0]
+        if value is None:
+            raise RuntimeError("EarlyStopping needs an evaluator that publishes current_metric_value every epoch")
+        if value > self.best + self.min_delta:
+            self.best, self.stale = value, 0
+        else:
+            self.stale += 1
+        if self.stale >= self.patience:
+            self.trainer.logger.info(f"Early stopping: no improvement for {self.patience} epochs (best {self.best:.4f})")
+            self.trainer.stop_requested = True
 
 
 @HOOKS.register_module()

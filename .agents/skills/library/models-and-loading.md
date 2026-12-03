@@ -69,6 +69,7 @@ Registry names, by package under `pimm/models/`:
 - `polarmae/`: `PoLAr-MAE` pretraining and `PoLArMAE-SemSeg`.
 - `panda_v1/`: `panda-detector-v1m1`; see `pimm/models/panda_v1/README.md`.
 - `panda_v2/`: `panda-encoder-v2m1`, `panda-ssl-v2m1`, and `panda-detector-v2m1`, with decoder layers, matcher, and postprocessing in `detector_utils/`; see `pimm/models/panda_v2/README.md`.
+- `fm4npp/`: `fm4npp-encoder-v1m1`, its pretraining `fm4npp-pretrain-v1m1` and `fm4npp-semseg-v1m1` (needs `uv sync --group mamba`); see `pimm/models/fm4npp/README.md`.
 - `classifier/`: `EventClassifier`, `WANDEventProbes`, and `SparseEventClassifier`.
 - `next/`: `KekicSparseResNet`, the NEXT sparse ResNet baseline; `blobs.py` holds NEXT's two-blob topological classifier, which is not a registered model.
 
