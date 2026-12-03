@@ -324,12 +324,22 @@ def test_interactive_chain_dry_run_renders_watchdog(watchdog_qos):
 
     assert "# watchdog wrapper ->" in stdout
     assert "PIMM_WATCHDOG_CHILD=1" in stdout
+    assert '"$PIMM" watchdog rm "$RUN"' in stdout
     if watchdog_qos is None:
         assert "#SCRON -q " not in stdout
     else:
         assert "#SCRON -q watchdog" in stdout
     assert "#SCRON -A science" in stdout
     assert "pimm submit" in stdout
+
+
+def test_watchdog_driver_pins_timestamped_run_name():
+    stdout = run_cli(
+        "submit", "--dry-run", "--site", "slurm", "--resources.account", "science",
+        "--resources.partition", "gpu", "--interactive", "--chain.jobs", "2", "--train.config", CFG,
+    )
+    run = next(line for line in stdout.splitlines() if line.startswith("RUN="))[len("RUN="):]
+    assert f"--run.name {run} --run.no-timestamp" in stdout
 
 
 def test_submit_nersc_uses_container_python_path():

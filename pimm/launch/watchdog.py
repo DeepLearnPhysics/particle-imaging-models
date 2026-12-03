@@ -84,7 +84,7 @@ log() { echo "[$(date '+%F %T')] $*" | tee -a "$DLOG"; }
 export PATH="$HOME/.local/bin:/usr/bin:/bin:$PATH"
 cd "$REPO" || exit 1
 
-[ -e "$DONE" ]   && { log "chain complete; nothing to do"; exit 0; }
+[ -e "$DONE" ]   && { log "chain complete; removing this watchdog"; "$PIMM" watchdog rm "$RUN" >>"$DLOG" 2>&1; exit 0; }
 [ -e "$FAILED" ] && { log "chain marked FAILED (persistent crash). To resume: rm $FAILED $COUNTER"; exit 0; }
 
 # Single driver only (scron already serializes; flock guards a manual run too).
@@ -118,7 +118,8 @@ log "driver exited rc=$rc (ckpt_mtime $before -> $after)"
 
 if [ "$rc" -eq 0 ]; then
   touch "$DONE"; : >"$COUNTER"
-  log "training completed cleanly -> DONE (chain stops)"
+  log "training completed cleanly -> DONE; removing this watchdog"
+  "$PIMM" watchdog rm "$RUN" >>"$DLOG" 2>&1
 elif [ "$after" -gt "$before" ]; then
   : >"$COUNTER"
   log "made checkpoint progress; next scron tick restarts & resumes"
@@ -156,6 +157,8 @@ def _pimm_executable() -> str:
 def render_driver_script(cfg: dict[str, Any], run_name: str, raw_argv: list[str]) -> str:
     """Render the per-run wrapper the scron job executes."""
     head, tail = _split_argv(raw_argv)
+    # Every tick must reuse this run's directory, not stamp a new run name.
+    head += ["--run.name", run_name, "--run.no-timestamp"]
     subs = {
         "@@RUN@@": shlex.quote(run_name),
         "@@REPO@@": shlex.quote(str(_repo_root(cfg).resolve())),
