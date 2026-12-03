@@ -1,10 +1,10 @@
 # FM4NPP
 
-Here is a pimm port of **_FM4NPP: A Scaling Foundation Model for Nuclear and Particle Physics_**. FM4NPP pretrains a Mamba2 encoder on the raw hits of TPCpp-10M, an sPHENIX-like TPC, by predicting for each hit its nearest neighbours further out in radius, and the frozen encoder then serves particle identification, noise tagging and track finding.
+Here is a port of **_FM4NPP: A Scaling Foundation Model for Nuclear and Particle Physics_**. FM4NPP pretrains a Mamba2 encoder on the raw hits of TPCpp-10M, an sPHENIX-like TPC, by predicting for each hit its nearest neighbours further out in radius, and the frozen encoder then serves particle identification, noise tagging and track finding.
 
 [ [Paper](https://arxiv.org/abs/2508.14087) ] [ [Original code](https://github.com/FM4NPP/PP_collision) ] [ [Weights](https://huggingface.co/FM4NPP/PP_collision) ] [ [Bib](#citation) ]
 
-We register three models: the encoder `fm4npp-encoder-v1m1` (`fm4npp_encoder_v1m1.py`), its pretraining `fm4npp-pretrain-v1m1` (`fm4npp_pretrain_v1m1.py`) and `fm4npp-semseg-v1m1` (`fm4npp_semseg_v1m1.py`), FM4NPP's per-hit classification head on a frozen encoder.
+We register three models: the encoder `fm4npp-encoder-v1m1` (`fm4npp_encoder_v1m1.py`), its pretraining `fm4npp-pretrain-v1m1` (`fm4npp_pretrain_v1m1.py`) and `fm4npp-semseg-v1m1` (`fm4npp_semseg_v1m1.py`), FM4NPP's per-hit classification head on a frozen encoder. All are the same from the original codebase, with one exception: the original codebase uses padded sequences, i.e. each event is padded to some maximum number of points, whereas here we do not pad, instead using Mamba's kernels to perform forwards on packed variable length sequences; this ends up improving throughput and memory usage from 9.7 us and 513 KB / spacepoint to 4.4 us and 159 KB / spacepoint, at a batch size of 32. We additionally build the k-NN targets on the GPU, whereas the original codebase builds the targets in the data loader (the numbers stated from the original codebase does not include this k-NN target building).
 
 ## Quick start
 
@@ -18,7 +18,7 @@ uv sync --group mamba
 We pretrain on TPCpp-10M from the Hugging Face Hub - [ [DeepLearnPhysics/tpcpp-10m](https://huggingface.co/datasets/DeepLearnPhysics/tpcpp-10m) ], in `data/tpcpp-10m`. For downloading it, and for the one-time preprocessing of its unlabelled events, see [Supported detectors](../../../docs/source/data/datasets.md).
 
 #### 3. Pretraining
-We give a recipe for each of the paper's six sizes, `pretrain-fm4npp-v1m1-<size>`, all at batch 256:
+We provide a recipe for each of the paper's six sizes, `pretrain-fm4npp-v1m1-<size>`, all at batch 256:
 
 | Size | Width | Parameters | Steps |
 |---|---|---|---|
