@@ -46,6 +46,10 @@ termcolor = ["termcolor>=2.0"]
 
 [dependency-groups]
 flash-attn = ["flash-attn>=2.6.0; sys_platform == 'linux' and platform_machine == 'x86_64'"]  # installed by uv sync
+mamba = [  # FM4NPP's Mamba2 kernels: uv sync --group mamba
+    "mamba-ssm>=2.3; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "causal-conv1d>=1.6; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 launcher = [  # the subset of dependencies that `pimm launch` and `pimm submit` import
     "PyYAML>=6.0",
     "submitit>=1.5",
@@ -114,9 +118,24 @@ flash-attn = [  # prebuilt wheels for the torch pinned below
     { url = "https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.9.0/flash_attn-2.8.3%2Bcu126torch2.10-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", marker = "python_version == '3.12'" },
 ]
 
+mamba-ssm = [
+    { url = "https://github.com/state-spaces/mamba/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1%2Bcu12torch2.10cxx11abiTRUE-cp310-cp310-linux_x86_64.whl", marker = "python_version == '3.10'" },
+    { url = "https://github.com/state-spaces/mamba/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1%2Bcu12torch2.10cxx11abiTRUE-cp311-cp311-linux_x86_64.whl", marker = "python_version == '3.11'" },
+    { url = "https://github.com/state-spaces/mamba/releases/download/v2.3.2.post1/mamba_ssm-2.3.2.post1%2Bcu12torch2.10cxx11abiTRUE-cp312-cp312-linux_x86_64.whl", marker = "python_version == '3.12'" },
+]
+causal-conv1d = [
+    { url = "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1%2Bcu12torch2.10cxx11abiTRUE-cp310-cp310-linux_x86_64.whl", marker = "python_version == '3.10'" },
+    { url = "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1%2Bcu12torch2.10cxx11abiTRUE-cp311-cp311-linux_x86_64.whl", marker = "python_version == '3.11'" },
+    { url = "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.6.2.post1/causal_conv1d-1.6.2.post1%2Bcu12torch2.10cxx11abiTRUE-cp312-cp312-linux_x86_64.whl", marker = "python_version == '3.12'" },
+]
+
 [tool.uv.extra-build-dependencies]
 torch-scatter = [{ requirement = "torch", match-runtime = true }, "setuptools>=64"]
 torch-cluster = [{ requirement = "torch", match-runtime = true }, "setuptools>=64"]
+
+[[tool.uv.dependency-metadata]]  # mamba-ssm imports these; its tilelang/quack extras are only for Mamba3
+name = "mamba-ssm"
+requires-dist = ["torch", "triton", "einops", "transformers"]
 
 [[tool.uv.dependency-metadata]]
 name = "torch-scatter"

@@ -26,6 +26,7 @@ uv sync --locked --group dev --group docs
 ```
 
 `uv sync` also installs the `flash-attn` group by default; `--no-group flash-attn` leaves it out.
+`--group mamba` adds the prebuilt `mamba-ssm` and `causal-conv1d` wheels (FM4NPP's Mamba2 kernels). Their URLs target pimm's torch, so bump them with the flash-attn wheels; `[[tool.uv.dependency-metadata]]` cuts `mamba-ssm`'s declared dependencies to the ones it imports (tilelang and quack-kernels are only for Mamba3). The wheels need glibc >= 2.32, so on S3DF they load on compute nodes, not login nodes.
 Other groups are `eval` for the parquet evaluation scripts and `launcher`, the subset that `pimm launch` and `pimm submit` import.
 `./install.sh --launcher-only` syncs only the `launcher` group and installs pimm without dependencies, for hosts that render and submit jobs but do not train; run commands there with `uv run --no-sync pimm`, since a plain `uv run` would install the training environment.
 Extras (`cluster`, `tensorboard`, `nvml`, `rich`, `matplotlib`, `termcolor`) are selected with `--extra`.
