@@ -23,9 +23,6 @@ We train on [PILArNet-M](https://huggingface.co/datasets/DeepLearnPhysics/PILArN
 #### 3. Pretraining
 ```bash
 uv run pimm launch --train.config panda/v1/pretrain/pretrain-sonata-v1m1-pilarnet-smallmask
-
-# (or) the same with the PT-v3m8 backbone
-uv run pimm launch --train.config panda/v1/pretrain/pretrain-sonata-v1m1-pilarnet-smallmask-v3m8
 ```
 
 #### 4. Probing and fine-tuning

@@ -54,7 +54,7 @@ Public-ish APIs:
 
 - `Registry(name, build_func=None, parent=None, scope=None)`: mapping from string names to classes.
 - `register_module(name=None, force=False, module=None)`: decorator or direct registration method.
-  `name` may be a string or sequence of strings for aliases, as `PT-v3m8` does with `["PT-v3m4", "PT-v3m8"]`.
+  `name` may be a string or sequence of strings for aliases.
 - `get(key)`: lookup by name, including scoped names such as `child_scope.ClassName` when parent/child registries are used.
 - `build(cfg, **kwargs)`: delegates to `build_from_cfg`.
 - `build_from_cfg(cfg, registry, default_args=None)`: copies the config, resolves `cfg["type"]`, merges defaults, and calls the target class constructor.

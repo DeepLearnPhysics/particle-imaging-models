@@ -41,7 +41,6 @@ def test_snapshot_path_names_the_step():
     "recipe,evaluator_cadence",
     [
         ("panda/v1/pretrain/pretrain-sonata-v1m1-pilarnet-smallmask.py", 1000),
-        ("panda/v1/pretrain/pretrain-sonata-v1m1-pilarnet-smallmask-v3m8.py", 1000),
         ("polarmae/pretrain-polarmae-pilarnet.py", None),
     ],
 )

@@ -46,7 +46,7 @@ class MyModel(torch.nn.Module):
 ```
 
 If no explicit name is passed, the class name is the registry key.
-A list of names registers aliases, as in `@MODELS.register_module(["PT-v3m4", "PT-v3m8"])`.
+A list of names registers aliases, as in `@MODELS.register_module(["name-a", "name-b"])`.
 Duplicate names fail unless `force=True` is used.
 
 Registry population is import driven.
@@ -63,7 +63,7 @@ Registry names, by package under `pimm/models/`:
 - `default.py`: `DefaultSegmentor`, `DefaultSegmentorV2`, `DefaultSegmentorV3`, `DefaultInsSegmentor`, `DINOEnhancedSegmentor`, `DefaultClassifier`.
 - `lora.py`: `LoRAAdapter`, which builds an inner model config, freezes it, and injects `LoRALinear` adapters into matching linear layers (`target_modules`, `trainable_keywords`, `freeze_batchnorm`).
 - `sparse_unet/`: `SpUNet-v1m1`, `SpUNet-v1m2`, `SpUNet-v1m3`, `SpUNetNoSkipBase`, and the `MinkUNet*` variants (MinkowskiEngine import is optional).
-- `point_transformer_v3/`: `PT-v3m1`, `PT-v3m2`, and `PT-v3m4`/`PT-v3m8`.
+- `point_transformer_v3/`: `PT-v3m1` and `PT-v3m2`.
 - `litept/`: `LitePT`.
 - `sonata/`: `Sonata-v1m1` and `Sonata-v1m2` self-distillation, used with PT-v3 backbones by the Panda V1 recipes.
 - `polarmae/`: `PoLAr-MAE` pretraining and `PoLArMAE-SemSeg`.
