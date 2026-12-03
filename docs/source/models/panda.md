@@ -58,7 +58,6 @@ panda_transform = Compose([
 | Recipe | Trained |
 |---|---|
 | `panda/v1/pretrain/pretrain-sonata-v1m1-pilarnet-smallmask` | the Panda encoder, from scratch, with self-distillation |
-| `panda/v1/pretrain/pretrain-sonata-v1m1-pilarnet-smallmask-v3m8` | the same with the `PT-v3m8` backbone |
 | `panda/v1/semseg/semseg-pt-v3m2-pilarnet-ft-5cls-lin` | semantic head on a frozen encoder |
 | `panda/v1/semseg/semseg-pt-v3m2-pilarnet-ft-5cls-dec` | decoder and head on a frozen encoder |
 | `panda/v1/semseg/semseg-pt-v3m2-pilarnet-ft-5cls-fft` | the whole semantic model |
