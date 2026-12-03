@@ -94,7 +94,7 @@ uv run pimm submit --site mycluster --interactive --resources.qos <interactive-q
 
 Set `--chain.jobs N` greater than one to install an `scron` watchdog instead. You then get N allocations, one after another; in each, training resumes from the newest complete checkpoint, and the chain stops after an attempt with no checkpoint progress. The watchdog is unaffected by a dropped SSH session. It needs `scrontab` and a QOS for its driver; set `--watchdog.qos` and `--watchdog.time` to match your cluster.
 
-Without `--watchdog.qos`, the watchdog's QOS is the cluster's default.
+Without `--watchdog.qos`, the watchdog's QOS is the cluster's default. When training finishes, the watchdog removes its own `scrontab` entry; after a run that stopped making progress, you remove it yourself:
 
 ```bash
 uv run pimm watchdog ls
