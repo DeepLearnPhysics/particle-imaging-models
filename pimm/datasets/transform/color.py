@@ -804,3 +804,20 @@ class RandomColorDrop(object):
         return "RandomColorDrop(color_augment: {}, p: {})".format(
             self.color_augment, self.p
         )
+
+
+@TRANSFORMS.register_module()
+class Standardize(object):
+    """For each ``key: (shift, scale)`` in ``keys_dict``, ``data_dict[key] = (data_dict[key] - shift) / scale``.
+
+    ``shift`` and ``scale`` are scalars or one value per channel.
+    """
+
+    def __init__(self, keys_dict):
+        self.keys_dict = keys_dict
+
+    def __call__(self, data_dict):
+        for key, (shift, scale) in self.keys_dict.items():
+            shift, scale = np.asarray(shift, np.float32), np.asarray(scale, np.float32)
+            data_dict[key] = (data_dict[key].astype(np.float32) - shift) / scale
+        return data_dict

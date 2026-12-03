@@ -57,6 +57,14 @@ pimm is also the official implementation of the following papers:
 *Sam Young, Yeon-jae Jwa, Kazuhiro Terao*  
 [ Pretrain ] [ PoLAr-MAE ] - [ [arXiv](https://arxiv.org/abs/2502.02558) ] [ [Project](https://youngsm.com/polarmae) ] [ [Weights](https://huggingface.co/DeepLearnPhysics/PoLAr-MAE-Pretrain) ] &rarr; [here](https://deeplearnphysics.org/particle-imaging-models/stable/models/polarmae.html)
 
+We also provide implementations of the following fantastic works:
+
+- **FM4NPP: A Scaling Foundation Model for Nuclear and Particle Physics** - [ [arXiv](https://arxiv.org/abs/2508.14087) ] &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/fm4npp)
+- **LitePT: Lighter Yet Stronger Point Transformer** - [ [arXiv](https://arxiv.org/abs/2512.13689) ] &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/litept)
+- **Sonata: Self-Supervised Learning of Reliable Point Representations** - [ [arXiv](https://arxiv.org/abs/2503.16429) ] &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/sonata)
+- **Point Transformer V3: Simpler, Faster, Stronger** - [ [arXiv](https://arxiv.org/abs/2312.10035) ] &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/point_transformer_v3)
+- **Sparse U-Net** &rarr; [here](https://github.com/DeepLearnPhysics/particle-imaging-models/tree/main/pimm/models/sparse_unet)
+
 ## Install
 
 On Linux x86-64 with an NVIDIA GPU:

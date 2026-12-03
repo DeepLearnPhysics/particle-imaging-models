@@ -12,6 +12,7 @@ batch_size_test = None  # auto adapt to bs 1 for each gpu
 epoch = 800  # total epoch, data loop = epoch // eval_epoch
 eval_epoch = 800  # sche total eval & checkpoint epoch
 clip_grad = None  # disable with None, enable with a float
+clip_grad_value = None  # clamp each gradient element to [-v, v]; None disables
 
 sync_bn = False
 enable_amp = False

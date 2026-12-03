@@ -171,7 +171,7 @@ The default step does the following:
 5. Under DDP, skip gradient synchronization with `no_sync()` for every micro-batch except the last.
 6. Report the mean micro-batch loss as `output_dict["loss"]` and add `avg_pts` for point batches with `coord` and `offset`.
 7. Unscale gradients when AMP is enabled.
-8. Call `after_backward()` hooks with unscaled gradients, then clip to `cfg.clip_grad` when it is set.
+8. Call `after_backward()` hooks with unscaled gradients, then clip to `cfg.clip_grad` (norm) and `cfg.clip_grad_value` (each element) when they are set.
 9. Step the optimizer and scheduler, subject to AMP overflow handling.
 10. Empty the CUDA cache when `cfg.empty_cache` is true.
 11. Store the model output in `comm_info["model_output_dict"]` for hooks.
