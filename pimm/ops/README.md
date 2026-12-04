@@ -65,7 +65,7 @@ set_attention_backend("torch")  # or "flash", the default
 
 Call `set_attention_backend` to choose, for the whole process, the attention of `varlen_attention` and
 `serialized_attention` calls without `fused`: with `"flash"`, `fused=True` is used, and with `"torch"`, `fused=False`.
-`fused` is left out in the Panda V2 models, so you choose their attention for each run rather than when you build a
+`fused` is left out in Panda V1 and V2, PTv3, Sonata and LitePT, so you choose their attention for each run rather than when you build a
 model. In training and test runs, the backend is set from the config key `attention_backend`, so you can pass
 `attention_backend=torch` after `--` on the command line; with `pimm.from_pretrained`, pass `attention_backend="torch"`.
 If FlashAttention can't run on your GPU, an error that names `attention_backend="torch"` is raised, and PyTorch's
