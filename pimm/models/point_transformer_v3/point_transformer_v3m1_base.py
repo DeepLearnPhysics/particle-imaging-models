@@ -18,11 +18,8 @@ from pimm.models.builder import MODELS
 from pimm.models.utils.misc import offset2bincount
 from pimm.models.utils.structure import Point
 from pimm.models.modules import PointModule, PointSequential
+from pimm.ops import varlen_attention
 
-try:
-    from flash_attn import flash_attn_varlen_qkvpacked_func
-except ImportError:
-    flash_attn_varlen_qkvpacked_func = None
 
 
 class RPE(torch.nn.Module):
@@ -203,10 +200,12 @@ class SerializedAttention(PointModule):
             attn = self.attn_drop(attn).to(qkv.dtype)
             feat = (attn @ v).transpose(1, 2).reshape(-1, C)
         else:
-            feat = flash_attn_varlen_qkvpacked_func(
-                qkv.half().reshape(-1, 3, H, C // H),
+            feat = varlen_attention(
+                *qkv.half().reshape(-1, 3, H, C // H).unbind(1),
                 cu_seqlens,
-                max_seqlen=self.patch_size,
+                cu_seqlens,
+                self.patch_size,
+                self.patch_size,
                 dropout_p=self.attn_drop if self.training else 0,
                 softmax_scale=self.scale,
             ).reshape(-1, C)

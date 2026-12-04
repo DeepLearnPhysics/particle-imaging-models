@@ -18,12 +18,9 @@ from pimm.models.builder import MODELS
 from pimm.models.modules import PointModule, PointSequential
 from pimm.models.utils.misc import offset2bincount
 from pimm.models.utils.structure import Point
+from pimm.ops import varlen_attention
 from pimm.ops.rope import apply_rope, rope_tables
 
-try:
-    from flash_attn import flash_attn_varlen_qkvpacked_func
-except ImportError:
-    flash_attn_varlen_qkvpacked_func = None
 
 
 class Embedding(PointModule):
@@ -343,11 +340,14 @@ class PointROPEAttention(PointModule):
         q, k, v = qkv.half().unflatten(1, (3, heads, channels // heads)).unbind(1)
         q = apply_rope(q.float(), cos, sin).to(q.dtype)
         k = apply_rope(k.float(), cos, sin).to(k.dtype)
-        qkv_rotated = torch.stack([q, k, v], dim=1)
-        feat = flash_attn_varlen_qkvpacked_func(
-            qkv_rotated,
+        feat = varlen_attention(
+            q,
+            k,
+            v,
             cu_seqlens,
-            max_seqlen=max_seqlen,
+            cu_seqlens,
+            max_seqlen,
+            max_seqlen,
             dropout_p=self.attn_drop if self.training else 0,
             softmax_scale=self.scale,
         ).reshape(-1, channels)

@@ -9,8 +9,7 @@ pytestmark = pytest.mark.gpu
 def test_cross_attention_flash_varlen_matches_isolated_sdpa(monkeypatch):
     if not torch.cuda.is_available():
         pytest.skip("CUDA is unavailable")
-    if panda_layers.flash_attn_varlen_func is None:
-        pytest.skip("FlashAttention is unavailable")
+    pytest.importorskip("flash_attn")
 
     torch.manual_seed(0)
     device = torch.device("cuda")
@@ -44,19 +43,14 @@ def test_cross_attention_flash_varlen_matches_isolated_sdpa(monkeypatch):
     cu_seqlens_q = torch.tensor([0, 2, 3], device=device, dtype=torch.int32)
     cu_seqlens_kv = torch.tensor([0, 3, 5], device=device, dtype=torch.int32)
 
-    called = False
-    flash_attn_varlen_func = panda_layers.flash_attn_varlen_func
+    fused = []
+    varlen_attention = panda_layers.varlen_attention
 
-    def tracked_flash_attention(*args, **kwargs):
-        nonlocal called
-        called = True
-        return flash_attn_varlen_func(*args, **kwargs)
+    def tracked_attention(*args, **kwargs):
+        fused.append(kwargs["fused"])
+        return varlen_attention(*args, **kwargs)
 
-    monkeypatch.setattr(
-        panda_layers,
-        "flash_attn_varlen_func",
-        tracked_flash_attention,
-    )
+    monkeypatch.setattr(panda_layers, "varlen_attention", tracked_attention)
 
     with torch.no_grad():
         flash_output = flash_layer(
@@ -78,5 +72,5 @@ def test_cross_attention_flash_varlen_matches_isolated_sdpa(monkeypatch):
             max_seqlen_kv=3,
         )
 
-    assert called
+    assert fused == [True, False]
     torch.testing.assert_close(flash_output, sdpa_output, rtol=5e-2, atol=5e-2)

@@ -117,7 +117,7 @@ On a GPU without BF16 or Flash Attention, override the recipe. Put training-conf
 uv run pimm launch --train.config <recipe> -- enable_amp=True amp_dtype=float16 attention_backend=torch
 ```
 
-With `attention_backend=torch`, PyTorch's attention is used in every attention layer of a Panda V2 run, in the encoder and in the detector. You choose the attention for each run rather than for each model, so you can, for example, fine-tune on L40S GPUs a backbone that was pretrained with FlashAttention on A100s. To load a Panda V2 model on such a GPU, call `pimm.from_pretrained(..., attention_backend="torch")`.
+With `attention_backend=torch`, PyTorch's attention is used in every attention layer of a Panda, PTv3, Sonata or LitePT run, in the encoder and in the detector. You choose the attention for each run rather than for each model, so you can, for example, fine-tune on L40S GPUs a backbone that was pretrained with FlashAttention on A100s. To load a Panda V2 model on such a GPU, call `pimm.from_pretrained(..., attention_backend="torch")`.
 
 For Point Transformer V3 and the Panda V1 detector, FlashAttention is set with an `enable_flash` argument instead. In Point Transformer V3 recipes, set `model.backbone.enable_flash=False`; Panda V1 detector recipes also need `model.enable_flash=False`. In other recipes, the field can be elsewhere; search the recipe for `enable_flash`.
 

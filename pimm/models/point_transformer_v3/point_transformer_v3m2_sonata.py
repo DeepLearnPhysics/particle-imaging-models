@@ -15,13 +15,10 @@ from torch.nn.init import trunc_normal_
 
 from pimm.models.builder import MODELS
 from pimm.models.modules import PointModule, PointSequential
+from pimm.ops import varlen_attention
 from pimm.models.utils.misc import offset2bincount, offset2batch
 from pimm.models.utils.structure import Point
 
-try:
-    from flash_attn import flash_attn_varlen_qkvpacked_func
-except ImportError:
-    flash_attn_varlen_qkvpacked_func = None
 
 
 class LayerScale(nn.Module):
@@ -261,10 +258,12 @@ class SerializedAttention(PointModule):
             attn = self.attn_drop(attn).to(qkv.dtype)
             feat = (attn @ v).transpose(1, 2).reshape(-1, C)
         else:
-            feat = flash_attn_varlen_qkvpacked_func(
-                qkv.to(torch.bfloat16).reshape(-1, 3, H, C // H),
+            feat = varlen_attention(
+                *qkv.to(torch.bfloat16).reshape(-1, 3, H, C // H).unbind(1),
                 cu_seqlens,
-                max_seqlen=max_seqlen,
+                cu_seqlens,
+                max_seqlen,
+                max_seqlen,
                 dropout_p=self.attn_drop if self.training else 0,
                 softmax_scale=self.scale,
             ).reshape(-1, C)

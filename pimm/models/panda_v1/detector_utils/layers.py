@@ -14,10 +14,27 @@ from torch import nn
 
 from pimm.models.utils.misc import DropPath
 
-try:
-    from flash_attn import flash_attn_varlen_func
-except ImportError:
-    flash_attn_varlen_func = None
+from pimm.ops import varlen_attention
+from pimm.ops.attention import get_attention_backend
+
+
+def _attend(layer, q, k, v, cu_seqlens_q, cu_seqlens_k, max_seqlen_q, max_seqlen_k):
+    """``layer``'s attention within events on ``[rows, channels]`` inputs: FlashAttention in bf16 when the layer
+    enables it on a GPU and the attention backend is ``"flash"``, otherwise PyTorch's, in bf16 (fp32 with
+    ``upcast_attention``)."""
+    fused = layer.enable_flash and q.is_cuda and get_attention_backend() == "flash"
+    dtype = torch.float32 if layer.upcast_attention and not fused else torch.bfloat16
+    feat = varlen_attention(
+        *(t.to(dtype).unflatten(1, (layer.num_heads, -1)) for t in (q, k, v)),
+        cu_seqlens_q,
+        cu_seqlens_k,
+        int(max_seqlen_q),
+        int(max_seqlen_k),
+        softmax_scale=layer.scale,
+        dropout_p=layer.attn_drop.p if layer.training else 0.0,
+        fused=fused,
+    )
+    return feat.flatten(1).to(q.dtype)
 
 
 class LayerScale(nn.Module):
@@ -84,67 +101,11 @@ class SelfAttentionLayer(nn.Module):
     def forward(
         self, qkv: torch.Tensor, q_pos: torch.Tensor, cu_seqlens: torch.Tensor, max_seqlen: int
     ) -> torch.Tensor:
-        H = self.num_heads
-        C = self.channels
-
         q = self.q(self.with_pos(qkv, q_pos))
         k = self.k(self.with_pos(qkv, q_pos))
         v = self.v(qkv)
 
-        if self.enable_flash and q.is_cuda:
-            feat = flash_attn_varlen_func(
-                q.to(torch.bfloat16).reshape(-1, H, C // H),
-                k.to(torch.bfloat16).reshape(-1, H, C // H),
-                v.to(torch.bfloat16).reshape(-1, H, C // H),
-                cu_seqlens_q=cu_seqlens,
-                cu_seqlens_k=cu_seqlens,
-                max_seqlen_q=max_seqlen,
-                max_seqlen_k=max_seqlen,
-                dropout_p=self.attn_drop.p if self.training else 0.0,
-                softmax_scale=self.scale,
-            )
-            feat = feat.reshape(-1, C).to(q.dtype)
-        else:
-            q_dtype = q.dtype
-            q = q.to(torch.bfloat16).reshape(-1, H, C // H)
-            k = k.to(torch.bfloat16).reshape(-1, H, C // H)
-            v = v.to(torch.bfloat16).reshape(-1, H, C // H)
-            if self.upcast_attention:
-                q = q.float()
-                k = k.float()
-                v = v.float()
-
-            # create block-diagonal mask to prevent cross-batch attention
-            N = qkv.shape[0]
-            B = len(cu_seqlens) - 1
-            attn_mask = torch.full((N, N), -1e4, dtype=q.dtype, device=q.device)
-
-            for b in range(B):
-                start = cu_seqlens[b].item()
-                end = cu_seqlens[b+1].item()
-                attn_mask[start:end, start:end] = 0.0
-
-            # expand mask for SDPA: (1, 1, N, N) for broadcasting over batch and heads
-            attn_mask = attn_mask.unsqueeze(0).unsqueeze(0)
-
-            # torch SDPA: reshape to (1, heads, seq_len, head_dim)
-            q_sdpa = q.transpose(0, 1).unsqueeze(0).contiguous()  # (1, H, N, head_dim)
-            k_sdpa = k.transpose(0, 1).unsqueeze(0).contiguous()  # (1, H, N, head_dim)
-            v_sdpa = v.transpose(0, 1).unsqueeze(0).contiguous()  # (1, H, N, head_dim)
-
-            feat = F.scaled_dot_product_attention(
-                q_sdpa,
-                k_sdpa,
-                v_sdpa,
-                attn_mask=attn_mask,
-                dropout_p=self.attn_drop.p if self.training else 0.0,
-                scale=self.scale,
-            )
-
-            # feat: (1, H, N, head_dim) -> (N, H, head_dim) -> (N, C)
-            feat = feat.squeeze(0).transpose(0, 1).reshape(-1, C).to(qkv.dtype)
-            if self.upcast_attention:
-                feat = feat.to(qkv.dtype)
+        feat = _attend(self, q, k, v, cu_seqlens, cu_seqlens, max_seqlen, max_seqlen)
 
         feat = self.proj(feat)
         feat = self.proj_drop(feat)
@@ -207,84 +168,32 @@ class CrossAttentionLayer(nn.Module):
         q = self.q_proj(q)
         k = self.k_proj(k)
         v = self.v_proj(v)
-        q_dtype = q.dtype
 
-        # reshape to (batch*seq, heads, head_dim)
-        q = q.reshape(-1, H, C // H)
-        k = k.reshape(-1, H, C // H)
-        v = v.reshape(-1, H, C // H)
-
-        if (
-            self.enable_flash
-            and q.is_cuda
-            and attn_mask is None
-            and flash_attn_varlen_func is not None
-        ):
-            feat = flash_attn_varlen_func(
-                q.to(torch.bfloat16),
-                k.to(torch.bfloat16),
-                v.to(torch.bfloat16),
-                cu_seqlens_q=cu_seqlens_q,
-                cu_seqlens_k=cu_seqlens_kv,
-                max_seqlen_q=int(max_seqlen_q),
-                max_seqlen_k=int(max_seqlen_kv),
-                dropout_p=self.attn_drop.p if self.training else 0.0,
-                softmax_scale=self.scale,
-            )
-            feat = feat.reshape(-1, C).to(q_dtype)
+        if attn_mask is None:
+            feat = _attend(self, q, k, v, cu_seqlens_q, cu_seqlens_kv, max_seqlen_q, max_seqlen_kv)
         else:
+            q = q.reshape(-1, H, C // H)
+            k = k.reshape(-1, H, C // H)
+            v = v.reshape(-1, H, C // H)
             if self.upcast_attention:
                 q = q.float()
                 k = k.float()
                 v = v.float()
 
-            if attn_mask is None:
-                # Portable packed fallback: attend within each event independently.
-                feat_chunks = []
-                for b in range(len(cu_seqlens_q) - 1):
-                    start_q = cu_seqlens_q[b].item()
-                    end_q = cu_seqlens_q[b + 1].item()
-                    start_kv = cu_seqlens_kv[b].item()
-                    end_kv = cu_seqlens_kv[b + 1].item()
-
-                    q_sdpa = q[start_q:end_q].transpose(0, 1).unsqueeze(0).contiguous()
-                    k_sdpa = (
-                        k[start_kv:end_kv].transpose(0, 1).unsqueeze(0).contiguous()
-                    )
-                    v_sdpa = (
-                        v[start_kv:end_kv].transpose(0, 1).unsqueeze(0).contiguous()
-                    )
-                    feat_chunks.append(
-                        F.scaled_dot_product_attention(
-                            q_sdpa,
-                            k_sdpa,
-                            v_sdpa,
-                            dropout_p=self.attn_drop.p if self.training else 0.0,
-                            scale=self.scale,
-                        )
-                        .squeeze(0)
-                        .transpose(0, 1)
-                    )
-                feat = (
-                    torch.cat(feat_chunks, dim=0)
-                    if feat_chunks
-                    else q.new_empty((0, H, C // H))
-                ).reshape(-1, C)
-            else:
-                # The Panda dynamic mask already includes cross-event isolation.
-                sdpa_mask = attn_mask.unsqueeze(0).unsqueeze(0).to(q.dtype)
-                q_sdpa = q.transpose(0, 1).unsqueeze(0).contiguous()
-                k_sdpa = k.transpose(0, 1).unsqueeze(0).contiguous()
-                v_sdpa = v.transpose(0, 1).unsqueeze(0).contiguous()
-                feat = F.scaled_dot_product_attention(
-                    q_sdpa,
-                    k_sdpa,
-                    v_sdpa,
-                    attn_mask=sdpa_mask,
-                    dropout_p=self.attn_drop.p if self.training else 0.0,
-                    scale=self.scale,
-                )
-                feat = feat.squeeze(0).transpose(0, 1).reshape(-1, C)
+            # the Panda mask is dense [queries, keys] and already keeps events apart
+            sdpa_mask = attn_mask.unsqueeze(0).unsqueeze(0).to(q.dtype)
+            q_sdpa = q.transpose(0, 1).unsqueeze(0).contiguous()
+            k_sdpa = k.transpose(0, 1).unsqueeze(0).contiguous()
+            v_sdpa = v.transpose(0, 1).unsqueeze(0).contiguous()
+            feat = F.scaled_dot_product_attention(
+                q_sdpa,
+                k_sdpa,
+                v_sdpa,
+                attn_mask=sdpa_mask,
+                dropout_p=self.attn_drop.p if self.training else 0.0,
+                scale=self.scale,
+            )
+            feat = feat.squeeze(0).transpose(0, 1).reshape(-1, C)
 
             if self.upcast_attention:
                 feat = feat.to(self.q_proj.weight.dtype)
