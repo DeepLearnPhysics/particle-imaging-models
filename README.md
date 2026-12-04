@@ -80,7 +80,7 @@ locked training environment (PyTorch 2.10 with CUDA 12.6). pimm's own requiremen
 3.10.12 or newer, PyTorch 2.4 or newer), so you can also install pimm with `pip` into an environment you already have.
 spconv is required, and its distribution must match your CUDA runtime (`spconv-cuXXX`; `spconv-cu126` is selected
 here). Compiled operators, TensorBoard and plotting tools are optional extras. FlashAttention is installed in the
-locked environment and used by default in Panda V2. On a GPU older than Ampere, or to use PyTorch's attention instead,
+locked environment and used by default in Panda, PTv3, Sonata and LitePT. On a GPU older than Ampere, or to use PyTorch's attention instead,
 set `attention_backend=torch` for a run or pass `attention_backend="torch"` to `pimm.from_pretrained`. Run pimm commands through `uv run`; there is no environment to
 activate.
 
